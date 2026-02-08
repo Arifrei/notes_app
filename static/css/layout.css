@@ -1,0 +1,148 @@
+/* Main app layout - 3 column */
+.app {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) 1fr var(--ai-sidebar-width);
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+}
+
+/* Sidebar base styles */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-primary);
+    border-right: 1px solid var(--border-subtle);
+    height: 100vh;
+    overflow: hidden;
+}
+
+.sidebar-right {
+    border-right: none;
+    border-left: 1px solid var(--border-subtle);
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md);
+    border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+}
+
+.sidebar-footer {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-top: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+}
+
+/* Editor pane */
+.editor-pane {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-primary);
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Responsive - collapse AI sidebar on smaller screens */
+@media (max-width: 1200px) {
+    .app {
+        grid-template-columns: var(--sidebar-width) 1fr;
+    }
+
+    .sidebar-right {
+        position: fixed;
+        right: 0;
+        top: 0;
+        width: var(--ai-sidebar-width);
+        transform: translateX(100%);
+        transition: transform var(--transition-normal);
+        z-index: 100;
+        box-shadow: var(--shadow-xl);
+    }
+
+    .sidebar-right.open {
+        transform: translateX(0);
+    }
+
+    /* Shrink editor when AI sidebar is open */
+    .editor-pane {
+        transition: margin-right var(--transition-normal);
+    }
+
+    .app:has(.sidebar-right.open) .editor-pane {
+        margin-right: var(--ai-sidebar-width);
+    }
+}
+
+@media (max-width: 768px) {
+    .app {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar-left {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: var(--sidebar-width);
+        transform: translateX(-100%);
+        transition: transform var(--transition-normal);
+        z-index: 100;
+        box-shadow: var(--shadow-xl);
+    }
+
+    .sidebar-left.open {
+        transform: translateX(0);
+    }
+}
+
+/* Floating Action Button for AI sidebar */
+.fab {
+    position: fixed;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-lg);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    z-index: 99;
+}
+
+.fab:hover {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-xl);
+}
+
+.fab:active {
+    transform: scale(0.95);
+}
+
+.fab svg {
+    width: 24px;
+    height: 24px;
+}
+
+.fab-ai {
+    bottom: var(--spacing-lg);
+    right: var(--spacing-lg);
+    background: var(--accent-primary);
+    color: white;
+}
+
+/* Hide FAB on large screens where sidebar is always visible */
+@media (min-width: 1201px) {
+    .fab-ai {
+        display: none;
+    }
+}
+
+/* Hide FAB when AI sidebar is open */
+.sidebar-right.open ~ .fab-ai {
+    display: none;
+}

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+    <!-- Alpine.js for reactive state management -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
+</head>
+<body>
+    <div class="app">
+        <!-- Left Sidebar: Notes List -->
+        <aside class="sidebar sidebar-left">
+            <div class="sidebar-header">
+                <div class="search-container">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search notes...">
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary btn-new" id="newNoteBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                        New
+                    </button>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <button class="filter-btn active" data-type="all">All</button>
+                <button class="filter-btn" data-type="software_eval">Software</button>
+                <button class="filter-btn" data-type="meeting">Meeting</button>
+                <button class="filter-btn" data-type="general">General</button>
+            </div>
+
+            <div class="notes-list" id="notesList">
+                <!-- Notes will be rendered here -->
+            </div>
+
+            <!-- Collections Panel -->
+            <div id="collections-list" class="collections-panel"></div>
+
+            <div class="sidebar-footer">
+                <span class="note-count" id="noteCount">0 notes</span>
+            </div>
+        </aside>
+
+        <!-- Center: Editor -->
+        <main class="editor-pane" id="editorPane">
+            <div class="editor-empty" id="editorEmpty">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M9 12h6M12 9v6"/>
+                        <path d="M3 12a9 9 0 1018 0 9 9 0 00-18 0z"/>
+                    </svg>
+                    <h3>No note selected</h3>
+                    <p>Select a note from the list or create a new one</p>
+                </div>
+            </div>
+
+            <div class="editor-content hidden" id="editorContent">
+                <div class="editor-header">
+                    <input type="text" class="title-input" id="titleInput" placeholder="Untitled" readonly>
+                    <div class="editor-meta">
+                        <span class="type-badge" id="typeBadge">General</span>
+                        <span class="verdict-badge hidden" id="verdictBadge"></span>
+                    </div>
+                    <div class="editor-actions">
+                        <button class="btn btn-icon" id="historyBtn" title="Version History">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                        </button>
+                        <button class="btn btn-icon" id="cleanupBtn" title="Clean up with AI">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                            </svg>
+                        </button>
+                        <button class="btn btn-icon" id="deleteBtn" title="Delete">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Software evaluation sections -->
+                <div class="sections-container hidden" id="sectionsContainer">
+                    <!-- Sections will be rendered dynamically -->
+                </div>
+
+                <!-- General/Meeting text editor -->
+                <div class="text-editor-container" id="textEditorContainer">
+                    <div class="tiptap-editor" id="tiptapEditor"></div>
+                </div>
+
+                <!-- Verdict selector for software notes -->
+                <div class="verdict-selector hidden" id="verdictSelector">
+                    <label>Status</label>
+                    <div class="verdict-options">
+                        <button class="verdict-option" data-verdict="usable">Usable</button>
+                        <button class="verdict-option" data-verdict="promising">Promising</button>
+                        <button class="verdict-option" data-verdict="rejected">Rejected</button>
+                        <button class="verdict-option" data-verdict="needs_retest">Needs Retest</button>
+                    </div>
+                </div>
+
+                <div class="editor-footer">
+                    <span class="save-status" id="saveStatus">Saved</span>
+                    <span class="last-updated" id="lastUpdated"></span>
+                </div>
+
+                <!-- Related Notes Panel -->
+                <div id="related-notes" class="related-notes-panel"></div>
+            </div>
+        </main>
+
+        <!-- Right Sidebar: AI Chat -->
+        <aside class="sidebar sidebar-right open" id="aiSidebar">
+            <div class="sidebar-header">
+                <h3>AI Assistant</h3>
+                <button class="btn btn-icon" id="toggleAiSidebar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-message ai">
+                    <div class="message-content">
+                        <p>Hello! I can help you:</p>
+                        <ul>
+                            <li>Create notes: "Add software note: [content]"</li>
+                            <li>Search: "Do I have notes about [topic]?"</li>
+                            <li>Update notes: "Add [info] to [note]"</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-container">
+                <textarea class="chat-input" id="chatInput" placeholder="Ask something or create a note..." rows="1"></textarea>
+                <button class="btn btn-primary btn-send" id="sendChatBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                    </svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Floating AI toggle button -->
+        <button class="fab fab-ai" id="fabAiToggle" title="Open AI Assistant">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Modal container -->
+    <div class="modal-overlay hidden" id="modalOverlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle"></h3>
+                <button class="btn btn-icon modal-close" id="modalClose">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer" id="modalFooter"></div>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <!-- Marked for Markdown to HTML conversion -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Turndown for HTML to Markdown conversion -->
+    <script src="https://cdn.jsdelivr.net/npm/turndown@7.1.2/dist/turndown.min.js"></script>
+    <!-- jsdiff for version history diff display -->
+    <script src="https://cdn.jsdelivr.net/npm/diff@5.1.0/dist/diff.min.js"></script>
+
+    <!-- Initialize Tiptap as ES module (will expose globals for editor.js) -->
+    <script type="module" src="/static/js/tiptap-init.js"></script>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/components/toast.js"></script>
+    <script src="/static/js/components/modal.js"></script>
+    <script src="/static/js/components/notesList.js"></script>
+    <script src="/static/js/components/editor.js"></script>
+    <script src="/static/js/components/aiChat.js"></script>
+    <script src="/static/js/features/search.js"></script>
+    <script src="/static/js/features/voice.js"></script>
+    <script src="/static/js/features/cleanup.js"></script>
+    <script src="/static/js/features/duplicates.js"></script>
+    <script src="/static/js/features/versions.js"></script>
+    <script src="/static/js/features/collections.js"></script>
+    <script src="/static/js/features/categorization.js"></script>
+    <script src="/static/js/core/errors.js"></script>
+    <script src="/static/js/core/store.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

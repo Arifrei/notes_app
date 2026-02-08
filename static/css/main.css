@@ -1,0 +1,8 @@
+/* Import all CSS modules */
+@import 'variables.css';
+@import 'base.css';
+@import 'layout.css';
+@import 'components.css';
+@import 'sidebar.css';
+@import 'editor.css';
+@import 'ai-chat.css';

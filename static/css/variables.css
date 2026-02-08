@@ -1,0 +1,98 @@
+:root {
+    /* Backgrounds - Clean whites and grays */
+    --bg-primary: #ffffff;
+    --bg-secondary: #fafafa;
+    --bg-tertiary: #f5f5f5;
+    --bg-hover: #ebebeb;
+    --bg-active: #e5e5e5;
+
+    /* Text - Dark grays for readability */
+    --text-primary: #1a1a1a;
+    --text-secondary: #525252;
+    --text-tertiary: #737373;
+    --text-muted: #a3a3a3;
+    --text-inverse: #ffffff;
+
+    /* Borders - Subtle grays */
+    --border-subtle: #e5e5e5;
+    --border-default: #d4d4d4;
+    --border-strong: #a3a3a3;
+
+    /* Accent - Subtle indigo for interactive elements */
+    --accent-primary: #4f46e5;
+    --accent-hover: #4338ca;
+    --accent-light: #eef2ff;
+    --accent-lighter: #f5f3ff;
+
+    /* Type badges - Muted but distinct */
+    --type-software: #7c3aed;
+    --type-software-bg: #f5f3ff;
+    --type-meeting: #0891b2;
+    --type-meeting-bg: #ecfeff;
+    --type-general: #6b7280;
+    --type-general-bg: #f3f4f6;
+
+    /* Verdict badges */
+    --verdict-usable: #059669;
+    --verdict-usable-bg: #ecfdf5;
+    --verdict-promising: #d97706;
+    --verdict-promising-bg: #fffbeb;
+    --verdict-rejected: #dc2626;
+    --verdict-rejected-bg: #fef2f2;
+    --verdict-retest: #6366f1;
+    --verdict-retest-bg: #eef2ff;
+
+    /* Status */
+    --success: #059669;
+    --success-bg: #ecfdf5;
+    --warning: #d97706;
+    --warning-bg: #fffbeb;
+    --error: #dc2626;
+    --error-bg: #fef2f2;
+    --info: #0891b2;
+    --info-bg: #ecfeff;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+
+    /* Spacing */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+
+    /* Border radius */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 9999px;
+
+    /* Transitions */
+    --transition-fast: 150ms ease;
+    --transition-normal: 200ms ease;
+    --transition-slow: 300ms ease;
+
+    /* Typography */
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Consolas', monospace;
+
+    --font-size-xs: 11px;
+    --font-size-sm: 13px;
+    --font-size-md: 14px;
+    --font-size-lg: 16px;
+    --font-size-xl: 18px;
+    --font-size-2xl: 24px;
+
+    --line-height-tight: 1.25;
+    --line-height-normal: 1.5;
+    --line-height-relaxed: 1.75;
+
+    /* Layout */
+    --sidebar-width: 280px;
+    --ai-sidebar-width: 320px;
+    --header-height: 56px;
+}
