@@ -8,6 +8,10 @@ class Config:
     SECRET_KEY = os.getenv('SECRET_KEY', 'dev-secret-key-change-in-production')
     DEBUG = os.getenv('FLASK_DEBUG', '1') == '1'
     APP_ENV = os.getenv('APP_ENV', os.getenv('FLASK_ENV', 'development')).lower()
+    IS_PRODUCTION = APP_ENV in ('production', 'prod')
+    PIN_LOCK_IN_DEV = os.getenv('PIN_LOCK_IN_DEV', '0') == '1'
+    APP_PIN = os.getenv('APP_PIN', '')
+    PIN_LOCK_ENABLED = bool(APP_PIN) and (IS_PRODUCTION or PIN_LOCK_IN_DEV)
 
     # Database
     # Development defaults to local SQLite.
@@ -16,7 +20,7 @@ class Config:
     DATABASE_URL = os.getenv('DATABASE_URL')
     DB_BACKEND = (
         'postgres'
-        if APP_ENV in ('production', 'staging')
+        if APP_ENV in ('production', 'prod', 'staging')
         else os.getenv('DB_BACKEND', 'sqlite').lower()
     )
 

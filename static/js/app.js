@@ -34,8 +34,21 @@ const App = {
 
         // Keyboard shortcuts
         this.setupKeyboardShortcuts();
+        this.setupLockButton();
 
         console.log('Notes App initialized');
+    },
+
+    /**
+     * Lock button for clearing session and requiring PIN again
+     */
+    setupLockButton() {
+        const lockBtn = document.getElementById('lockBtn');
+        if (!lockBtn) return;
+
+        lockBtn.addEventListener('click', () => {
+            window.location.href = '/lock';
+        });
     },
 
     /**
