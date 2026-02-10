@@ -7,12 +7,14 @@ const AIChat = {
     sendBtn: null,
     history: [],
     pendingDuplicate: null,
+    conversationId: null,
     isLoading: false,
 
     init() {
         this.messagesEl = document.getElementById('chatMessages');
         this.inputEl = document.getElementById('chatInput');
         this.sendBtn = document.getElementById('sendChatBtn');
+        this.conversationId = localStorage.getItem('ai_chat_conversation_id');
 
         // Send button
         this.sendBtn.addEventListener('click', () => this.send());
@@ -107,6 +109,10 @@ const AIChat = {
             context.pending_duplicate = this.pendingDuplicate;
         }
 
+        if (this.conversationId) {
+            context.conversation_id = this.conversationId;
+        }
+
         return context;
     },
 
@@ -118,6 +124,11 @@ const AIChat = {
         const message = res.response || '';
         const data = res.data || {};
 
+        if (res.conversation_id) {
+            this.conversationId = res.conversation_id;
+            localStorage.setItem('ai_chat_conversation_id', this.conversationId);
+        }
+
         // Handle note creation - refresh the list and show the new note
         if (action === 'note_created' && data.note) {
             if (data.clear_pending_duplicate) {
@@ -126,6 +137,21 @@ const AIChat = {
             NotesList.refresh();
             const notePreview = this.renderNotePreview(data.note);
             this.addMessage(message + notePreview, 'ai');
+            return;
+        }
+
+        // Handle note update from chat feedback
+        if (action === 'note_updated' && data.note) {
+            if (data.clear_pending_duplicate) {
+                this.pendingDuplicate = null;
+            }
+            NotesList.refresh();
+            this.addMessage(message + this.renderNotePreview(data.note), 'ai');
+            if (typeof Alpine !== 'undefined' && Alpine.store('app')) {
+                Alpine.store('app').selectNote(data.note.id);
+            } else {
+                NotesList.selectNote(data.note.id);
+            }
             return;
         }
 

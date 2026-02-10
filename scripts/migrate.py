@@ -22,11 +22,12 @@ def run_migration() -> None:
         init_db()
         db = get_db()
         if db.backend == "sqlite":
-            target = app.config.get("DATABASE_PATH")
+            target_label = "local sqlite"
         else:
-            target = app.config.get("DATABASE_URL")
+            target_label = "remote postgres"
+        app_env = app.config.get("APP_ENV")
 
-    print(f"Database migration complete. backend={db.backend} target={target}")
+    print(f"Database migration complete. app_env={app_env} backend={db.backend} target={target_label}")
 
 
 def main() -> int:

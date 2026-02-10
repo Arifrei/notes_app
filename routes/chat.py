@@ -13,7 +13,11 @@ def chat():
         return jsonify({'error': 'Message is required'}), 400
 
     message = data['message']
-    context = data.get('context')  # e.g., {'note_id': 123}
+    context = data.get('context') or {}  # e.g., {'note_id': 123}
+
+    # Backward-compatible support for top-level conversation_id
+    if data.get('conversation_id') and not context.get('conversation_id'):
+        context['conversation_id'] = data.get('conversation_id')
 
     try:
         result = ChatService.process_message(message, context)
