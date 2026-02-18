@@ -15,6 +15,7 @@ POSITIVE_PHRASES = (
     'good', 'great', 'excellent', 'clean', 'fast', 'easy', 'intuitive',
     'helpful', 'useful', 'robust', 'impressive', 'simple', 'reliable',
     'works well', 'well designed', 'love it', 'like it', 'just works',
+    'awesome', 'polished', 'solid', 'powerful',
 )
 NEGATIVE_PHRASES = (
     'bad', 'poor', 'slow', 'clunky', 'confusing', 'frustrating',
@@ -149,6 +150,35 @@ Text:
 {text}
 """
 
+STATEMENT_SEGMENTATION_PROMPT = """Split each input line into statement units for a software evaluation note.
+Goal: preserve meaning while deciding what belongs in one statement vs separate statements.
+
+Rules:
+1. Never invent information.
+2. Keep tightly related clauses together (same thought).
+3. Split unrelated points into separate statements.
+4. Keep wording close to original text.
+5. Keep statements concise and readable.
+
+Input lines JSON:
+{lines_json}
+
+Return JSON:
+{{
+  "lines": [
+    {{
+      "source_index": 1,
+      "statements": [
+        {{
+          "text": "statement text",
+          "same_item_as_previous": false
+        }}
+      ]
+    }}
+  ]
+}}
+"""
+
 
 def process_software_note(text: str) -> Dict[str, Any]:
     if not text or not text.strip():
@@ -214,7 +244,7 @@ def _extract_note_lines(text: str) -> List[Dict[str, Any]]:
     Uses sequential numbering so split clauses remain uniquely addressable.
     """
     raw_lines = text.splitlines()
-    statements: List[Dict[str, Any]] = []
+    candidates: List[Dict[str, Any]] = []
 
     first_non_empty = None
     for i, raw in enumerate(raw_lines, start=1):
@@ -235,20 +265,150 @@ def _extract_note_lines(text: str) -> List[Dict[str, Any]]:
 
         explicit_topic, explicit_remainder = _extract_explicit_topic(cleaned)
         if explicit_topic and explicit_remainder:
-            split_items = _split_atomic_statements(explicit_remainder)
-            statements.extend({'text': s, 'forced_topic': explicit_topic} for s in split_items)
+            candidate_text = explicit_remainder
+            forced_topic = explicit_topic
         else:
-            split_items = _split_atomic_statements(cleaned)
-            statements.extend({'text': s, 'forced_topic': None} for s in split_items)
+            candidate_text = cleaned
+            forced_topic = None
+
+        candidate_text = _strip_statement_wrappers(candidate_text)
+        if not candidate_text:
+            continue
+
+        candidates.append({
+            'source_index': len(candidates) + 1,
+            'text': candidate_text,
+            'forced_topic': forced_topic,
+        })
+
+    statements = _segment_note_candidates(candidates)
 
     out = []
     for idx, statement in enumerate(statements):
         out.append({
             'line_number': idx + 1,
             'text': statement['text'],
-            'forced_topic': statement.get('forced_topic')
+            'forced_topic': statement.get('forced_topic'),
+            'group_id': statement.get('group_id')
         })
     return out
+
+
+def _segment_note_candidates(candidates: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    if not candidates:
+        return []
+
+    ai_segmented = _segment_note_candidates_ai(candidates)
+    if ai_segmented:
+        covered = {item.get('source_index') for item in ai_segmented if isinstance(item.get('source_index'), int)}
+        if len(covered) == len(candidates):
+            return sorted(ai_segmented, key=lambda item: (item.get('source_index', 0), item.get('group_id', 0)))
+        # Fall back for any line the model skipped.
+        max_group = max([int(item.get('group_id', 0)) for item in ai_segmented] + [0])
+        for candidate in candidates:
+            source_index = candidate.get('source_index')
+            if source_index in covered:
+                continue
+            split_items = _split_atomic_statements(candidate.get('text', ''))
+            for item in split_items:
+                max_group += 1
+                ai_segmented.append({
+                    'text': item,
+                    'forced_topic': candidate.get('forced_topic'),
+                    'group_id': max_group,
+                    'source_index': source_index,
+                })
+        return sorted(ai_segmented, key=lambda item: (item.get('source_index', 0), item.get('group_id', 0)))
+
+    statements: List[Dict[str, Any]] = []
+    group_counter = 0
+    for candidate in candidates:
+        split_items = _split_atomic_statements(candidate.get('text', ''))
+        for item in split_items:
+            group_counter += 1
+            statements.append({
+                'text': item,
+                'forced_topic': candidate.get('forced_topic'),
+                'group_id': group_counter,
+                'source_index': candidate.get('source_index'),
+            })
+    return statements
+
+
+def _segment_note_candidates_ai(candidates: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    if not current_app.config.get('SOFTWARE_ENABLE_AI_SEGMENTATION', True):
+        return []
+    if not current_app.config.get('OPENAI_API_KEY'):
+        return []
+
+    payload = [{'source_index': c['source_index'], 'text': c['text']} for c in candidates]
+    prompt = STATEMENT_SEGMENTATION_PROMPT.format(lines_json=json.dumps(payload, ensure_ascii=True))
+
+    try:
+        result = chat_json(
+            [
+                {"role": "system", "content": "Segment software-note lines into statement units. Return JSON only."},
+                {"role": "user", "content": prompt},
+            ],
+            model=_get_model('SOFTWARE_SEGMENTATION_MODEL'),
+            temperature=0.0,
+        )
+    except Exception as e:
+        print(f"Software statement segmentation model error: {e}")
+        return []
+
+    if not isinstance(result, dict):
+        return []
+    model_lines = result.get('lines')
+    if not isinstance(model_lines, list):
+        return []
+
+    index_to_candidate = {c['source_index']: c for c in candidates}
+    statements: List[Dict[str, Any]] = []
+    group_counter = 0
+
+    for line in model_lines:
+        if not isinstance(line, dict):
+            continue
+        source_index = line.get('source_index')
+        if not isinstance(source_index, int):
+            continue
+        candidate = index_to_candidate.get(source_index)
+        if not candidate:
+            continue
+
+        line_statements = line.get('statements')
+        if not isinstance(line_statements, list):
+            continue
+
+        current_group = None
+        for raw_statement in line_statements:
+            if not isinstance(raw_statement, dict):
+                continue
+            raw_text = str(raw_statement.get('text', '')).strip()
+            statement_text = _sanitize_segment_text(raw_text)
+            if not statement_text:
+                continue
+
+            same_as_previous = bool(raw_statement.get('same_item_as_previous')) and current_group is not None
+            if same_as_previous:
+                group_id = current_group
+            else:
+                group_counter += 1
+                group_id = group_counter
+                current_group = group_id
+
+            statements.append({
+                'text': statement_text,
+                'forced_topic': candidate.get('forced_topic'),
+                'group_id': group_id,
+                'source_index': source_index,
+            })
+
+    if not statements:
+        return []
+
+    return statements
 
 
 def _split_atomic_statements(text: str) -> List[str]:
@@ -256,27 +416,7 @@ def _split_atomic_statements(text: str) -> List[str]:
     Split a line into atomic statements.
     Keeps splitting conservative while handling comma-heavy quick notes.
     """
-    # Remove command prefixes often used in chat input.
-    text = re.sub(
-        r'^\s*(?:make\s+note|add|note|create\s+note|new\s+note)\s*[:,-]\s*',
-        '',
-        text,
-        flags=re.IGNORECASE
-    )
-    # Remove generic wrapper prefixes produced by chat/LLM extraction.
-    text = re.sub(
-        r'^\s*(?:user\s+feedback|feedback|notes?)\s+(?:on|about)\s+[A-Za-z0-9_.\-\s]{2,60}\s*:\s*',
-        '',
-        text,
-        flags=re.IGNORECASE
-    )
-    # Remove a leading software-name subject like "Paymo PM: ..."
-    leading_subject = re.match(r'^\s*([A-Za-z0-9_.\-\s]{2,50})\s*:\s*(.+)$', text)
-    if leading_subject:
-        candidate = leading_subject.group(1).strip()
-        remainder = leading_subject.group(2).strip()
-        if _looks_like_software_name_clause(candidate):
-            text = remainder
+    text = _strip_statement_wrappers(text)
     # Break sentence chains like "X. Y" into separate statements.
     text = re.sub(r'\.\s+(?=[A-Za-z])', '; ', text)
     chunks = re.split(r'[;,]+', text)
@@ -300,11 +440,42 @@ def _split_atomic_statements(text: str) -> List[str]:
             if re.match(r'^(which|that)\s+is\b', sub, flags=re.IGNORECASE):
                 continue
             sub = re.sub(r'^(?:and|but|also)\s+', '', sub, flags=re.IGNORECASE)
-            sub = sub.strip(' .:-')
+            sub = _sanitize_segment_text(sub)
             if sub:
                 statements.append(sub)
 
     return statements
+
+
+def _strip_statement_wrappers(text: str) -> str:
+    cleaned = text or ''
+    cleaned = re.sub(
+        r'^\s*(?:make\s+note|add|note|create\s+note|new\s+note)\s*[:,-]\s*',
+        '',
+        cleaned,
+        flags=re.IGNORECASE
+    )
+    cleaned = re.sub(
+        r'^\s*(?:user\s+feedback|feedback|notes?)\s+(?:on|about)\s+[A-Za-z0-9_.\-\s]{2,60}\s*:\s*',
+        '',
+        cleaned,
+        flags=re.IGNORECASE
+    )
+    leading_subject = re.match(r'^\s*([A-Za-z0-9_.\-\s]{2,50})\s*:\s*(.+)$', cleaned)
+    if leading_subject:
+        candidate = leading_subject.group(1).strip()
+        remainder = leading_subject.group(2).strip()
+        if _looks_like_software_name_clause(candidate):
+            cleaned = remainder
+    return cleaned.strip()
+
+
+def _sanitize_segment_text(text: str) -> str:
+    if not text:
+        return ''
+    cleaned = re.sub(r'\s+', ' ', text.strip())
+    cleaned = cleaned.strip(' .:-')
+    return cleaned
 
 
 def _looks_like_software_name_clause(text: str) -> bool:
@@ -378,6 +549,7 @@ def _classify_lines(line_items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             'text': normalized_text,
             'label': final_item['label'],
             'topic': topic,
+            'group_id': item.get('group_id'),
             'confidence': round(final_item['confidence'], 3),
             'reason': final_item.get('reason', ''),
             'source': final_item.get('source', 'model'),
@@ -455,6 +627,8 @@ def _phrase_hits(text: str, phrases: Tuple[str, ...]) -> int:
 
 
 def _classify_lines_model(line_items: List[Dict[str, Any]]) -> Dict[int, Dict[str, Any]]:
+    if not current_app.config.get('OPENAI_API_KEY'):
+        return {}
     payload = [{'line_number': i['line_number'], 'text': i['text']} for i in line_items]
     try:
         result = chat_json(
@@ -472,6 +646,8 @@ def _classify_lines_model(line_items: List[Dict[str, Any]]) -> Dict[int, Dict[st
 
 
 def _verify_lines_model(lines: List[Dict[str, Any]]) -> Dict[int, Dict[str, Any]]:
+    if not current_app.config.get('OPENAI_API_KEY'):
+        return {}
     try:
         result = chat_json(
             [
@@ -606,6 +782,9 @@ def _is_short_note(text: str, line_items: List[Dict[str, Any]]) -> bool:
 
 def _extract_metadata(text: str) -> Dict[str, Any]:
     explicit_name = _extract_explicit_software_name(text)
+    if not current_app.config.get('OPENAI_API_KEY'):
+        guessed = explicit_name or _guess_software_name(text)
+        return {'software_name': guessed, 'suggested_title': guessed, 'categories': []}
     prompt = enhance_prompt_with_preferences(METADATA_PROMPT.format(text=text[:3000]))
     try:
         result = chat_json(
@@ -757,10 +936,15 @@ def _build_short_sections(line_classification: List[Dict[str, Any]]) -> List[Dic
             continue
         if topic == 'other' and item.get('label') in ('observation', 'other') and _looks_like_software_name_clause(text):
             continue
-        grouped[topic].append({
+        entry = {
             'text': text,
-            'label': item.get('label', FALLBACK_LABEL)
-        })
+            'label': item.get('label', FALLBACK_LABEL),
+            'group_id': item.get('group_id'),
+        }
+        grouped[topic].append(entry)
+
+        for extra_topic in _infer_secondary_topics(text, topic):
+            grouped[extra_topic].append(dict(entry))
 
     sections: List[Dict[str, Any]] = []
     for topic in TOPIC_ORDER:
@@ -791,6 +975,12 @@ def _merge_topic_entries(entries: List[Dict[str, Any]], topic: str) -> List[Dict
             continue
 
         label = entry.get('label', FALLBACK_LABEL)
+        group_id = entry.get('group_id')
+        if merged and group_id is not None and group_id == merged[-1].get('group_id'):
+            merged[-1]['text'] = _join_fragments(merged[-1]['text'], text)
+            if label == 'con':
+                merged[-1]['label'] = 'con'
+            continue
         if merged and _is_continuation_fragment(text):
             merged[-1]['text'] = _join_fragments(merged[-1]['text'], text)
             # Keep negative signal if continuation is clearly a con.
@@ -803,7 +993,7 @@ def _merge_topic_entries(entries: List[Dict[str, Any]], topic: str) -> List[Dict
                 merged[-1]['label'] = 'con'
             continue
 
-        merged.append({'text': text, 'label': label})
+        merged.append({'text': text, 'label': label, 'group_id': group_id})
 
     return merged
 
@@ -944,8 +1134,11 @@ def _infer_topic_and_text(text: str, forced_topic: Optional[str] = None) -> Tupl
     if not raw:
         return 'other', raw
 
+    rule_label = _classify_line_rules(raw)
+    rule_label_name = rule_label.get('label') if isinstance(rule_label, dict) else None
+
     if forced_topic in SHORT_SECTION_TITLES:
-        inferred = _infer_topic_from_keywords(raw)
+        inferred = _infer_topic_from_keywords(raw, label=rule_label_name)
         if inferred not in ('other', forced_topic):
             return inferred, raw
         return forced_topic, raw
@@ -955,41 +1148,112 @@ def _infer_topic_and_text(text: str, forced_topic: Optional[str] = None) -> Tupl
         normalized = remainder.strip() if remainder else raw
         if not normalized:
             normalized = raw
-        inferred = _infer_topic_from_keywords(normalized)
+        inferred = _infer_topic_from_keywords(normalized, label=rule_label_name)
         if inferred not in ('other', explicit_topic):
             return inferred, normalized
         return explicit_topic, normalized
 
-    inferred = _infer_topic_from_keywords(raw)
+    inferred = _infer_topic_from_keywords(raw, label=rule_label_name)
     if inferred != 'other':
         return inferred, raw
 
-    label = _classify_line_rules(raw)
-    if label and label.get('label') in ('feature', 'pro', 'con'):
+    if rule_label and rule_label_name in ('feature', 'pro', 'con'):
         return 'features', raw
     return 'other', raw
 
 
-def _infer_topic_from_keywords(raw: str) -> str:
+def _infer_topic_from_keywords(raw: str, label: Optional[str] = None) -> str:
     lower = raw.lower()
 
-    if re.search(r'\b(ui|ux|sidebar|layout|interface|usability|intuitive|easy to use|learning curve|onboarding)\b', lower):
-        return 'ui'
-    if re.search(r'\b(automation|automations|workflow|workflows|trigger|rule)\b', lower):
-        return 'automations'
-    if re.search(r'\breport\w*\b|\banalytics\b', lower):
-        return 'reporting'
-    if re.search(r'\b(integration|integrations|api|webhook|sync)\b', lower):
-        return 'integrations'
-    if re.search(r'\b(slow|latency|lag|crash|stability|performance|reliability)\b', lower):
-        return 'performance'
+    scores = {topic: 0 for topic in TOPIC_ORDER}
+
     if _looks_like_pricing_statement(lower):
-        return 'pricing'
-    if re.search(r'\b(geared|target|audience|fit|restaurants?|retail|enterprise|smb|small business)\b', lower):
-        return 'fit'
-    if re.search(r'\b(form|forms|subtask|subtasks|task|tasks|project|projects|checkout|feature|capability|collaboration|collaborate|client portal|portal)\b', lower):
-        return 'features'
-    return 'other'
+        scores['pricing'] += 8
+    if _looks_like_fit_statement(lower):
+        scores['fit'] += 7
+
+    if re.search(r'\b(ui|ux|sidebar|layout|interface|usability|intuitive|onboarding|navigation|keyboard shortcuts?)\b', lower):
+        scores['ui'] += 6
+    if re.search(r'\b(simple|clean|clear|clunky|confusing|busy|dense)\b', lower):
+        scores['ui'] += 2
+
+    if re.search(r'\b(automation|automations|automate|trigger|triggers|rule engine|rules engine|if this then that|ifttt)\b', lower):
+        scores['automations'] += 6
+    if re.search(r'\bworkflows?\b', lower):
+        if re.search(r'\b(automation|automate|trigger|rule)\b', lower):
+            scores['automations'] += 4
+        else:
+            scores['features'] += 2
+
+    if re.search(r'\breport\w*\b|\banalytics\b|\bdashboard(s)?\b', lower):
+        scores['reporting'] += 6
+    if re.search(r'\b(integration|integrations|api|webhook|sync|slack|gmail|teams integration)\b', lower):
+        scores['integrations'] += 6
+    if re.search(r'\b(slow|latency|lag|crash|crashes|stability|stable|performance|reliability|responsive|fast)\b', lower):
+        scores['performance'] += 6
+    if re.search(r'\b(form|forms|subtask|subtasks|task|tasks|project|projects|checkout|feature|features|capability|capabilities|collaboration|collaborate|client portal|portal|schema|view|views|permissions?)\b', lower):
+        scores['features'] += 5
+
+    if label == 'feature':
+        scores['features'] += 3
+    if label in ('pro', 'con'):
+        # Pros/cons usually map to a concrete product area, often features.
+        scores['features'] += 1
+
+    scored = [(topic, score) for topic, score in scores.items() if topic != 'other' and score > 0]
+    if not scored:
+        return 'other'
+
+    scored.sort(key=lambda item: item[1], reverse=True)
+    top_topic, top_score = scored[0]
+    second_score = scored[1][1] if len(scored) > 1 else 0
+
+    if top_score <= 1:
+        return 'other'
+    if top_topic == 'automations' and second_score >= top_score:
+        # Avoid over-routing generic "workflow" statements into automations.
+        top_topic = scored[1][0]
+
+    return top_topic
+
+
+def _infer_secondary_topics(text: str, primary_topic: str) -> List[str]:
+    """Add limited secondary routing for mixed short clauses."""
+    lower = (text or '').lower()
+    extras: List[str] = []
+
+    if primary_topic == 'ui' and re.search(r'\b(fast|stable|stability|performance|reliability|lag|latency|crash)\b', lower):
+        extras.append('performance')
+    if primary_topic == 'ui' and _looks_like_fit_statement(lower):
+        extras.append('fit')
+    if primary_topic in {'performance', 'features'} and re.search(r'\b(automation|automations|automate|trigger|rule)\b', lower):
+        extras.append('automations')
+    if primary_topic == 'fit' and re.search(r'\b(ui|ux|interface|layout|usability|intuitive|dense|clunky|confusing)\b', lower):
+        extras.append('ui')
+    if primary_topic == 'features' and re.search(r'\b(report\w*|analytics|dashboard)\b', lower):
+        extras.append('reporting')
+
+    seen = set()
+    out = []
+    for topic in extras:
+        if topic != primary_topic and topic in TOPIC_ORDER and topic not in seen:
+            seen.add(topic)
+            out.append(topic)
+    return out
+
+
+def _looks_like_fit_statement(lower: str) -> bool:
+    if re.search(r'\b(not|less)\s+ideal\s+for\b', lower):
+        return True
+    if re.search(r'\b(ideal|best|better|suited|geared|fit|works?)\s+for\b', lower):
+        return True
+    if re.search(r'\bfor\s+(?:small|mid|large|enterprise|agency|agencies|retail|ops|support|product|engineering|non-technical)\s+teams?\b', lower):
+        return True
+    if re.search(r'\b(target market|audience|positioning)\b', lower):
+        return True
+    if re.search(r'\b(enterprise|smb|small business|startup|agency|agencies|retail|restaurants?)\b', lower):
+        return True
+    return False
 
 
 def _looks_like_pricing_statement(lower: str) -> bool:
@@ -1162,7 +1426,7 @@ def _dedupe_preserve_order(items: List[str]) -> List[str]:
 
 
 def _get_model(config_key: str) -> str:
-    return current_app.config.get(config_key, current_app.config.get('CHAT_MODEL', 'gpt-4o-mini'))
+    return current_app.config.get(config_key, current_app.config.get('CHAT_MODEL', 'gpt-4.1'))
 
 
 def _get_int_config(config_key: str, default: int) -> int:

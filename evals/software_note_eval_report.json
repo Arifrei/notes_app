@@ -1,0 +1,1207 @@
+{
+  "summary": {
+    "dataset": "evals\\software_note_eval_set.json",
+    "total_cases": 60,
+    "statement_pass_rate": 1.0,
+    "line_topic_pass_rate": 0.9,
+    "section_topic_pass_rate": 0.9,
+    "overall_pass_rate": 0.9,
+    "ai_enabled": false
+  },
+  "results": [
+    {
+      "id": "paymo_pm_01",
+      "statement_count": 3,
+      "required_topics": [
+        "ui",
+        "features",
+        "integrations"
+      ],
+      "line_topics": [
+        "features",
+        "integrations",
+        "ui"
+      ],
+      "section_topics": [
+        "features",
+        "integrations",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "paymo_pm_02",
+      "statement_count": 2,
+      "required_topics": [
+        "ui",
+        "reporting"
+      ],
+      "line_topics": [
+        "reporting",
+        "ui"
+      ],
+      "section_topics": [
+        "reporting",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "paymo_pm_03",
+      "statement_count": 3,
+      "required_topics": [
+        "automations",
+        "integrations"
+      ],
+      "line_topics": [
+        "automations",
+        "integrations"
+      ],
+      "section_topics": [
+        "automations",
+        "integrations"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "paymo_pm_04",
+      "statement_count": 2,
+      "required_topics": [
+        "pricing"
+      ],
+      "line_topics": [
+        "pricing"
+      ],
+      "section_topics": [
+        "pricing"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "paymo_pm_05",
+      "statement_count": 3,
+      "required_topics": [
+        "performance"
+      ],
+      "line_topics": [
+        "features",
+        "performance"
+      ],
+      "section_topics": [
+        "features",
+        "performance"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "paymo_pm_06",
+      "statement_count": 2,
+      "required_topics": [
+        "fit"
+      ],
+      "line_topics": [
+        "fit"
+      ],
+      "section_topics": [
+        "fit"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "paymo_pm_07",
+      "statement_count": 2,
+      "required_topics": [
+        "features"
+      ],
+      "line_topics": [
+        "features"
+      ],
+      "section_topics": [
+        "features"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "paymo_pm_08",
+      "statement_count": 3,
+      "required_topics": [
+        "ui",
+        "integrations",
+        "reporting"
+      ],
+      "line_topics": [
+        "features",
+        "reporting",
+        "ui"
+      ],
+      "section_topics": [
+        "features",
+        "reporting",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": false,
+      "section_topic_pass": false,
+      "overall_pass": false
+    },
+    {
+      "id": "paymo_pm_09",
+      "statement_count": 3,
+      "required_topics": [
+        "pricing",
+        "ui",
+        "automations"
+      ],
+      "line_topics": [
+        "automations",
+        "pricing",
+        "ui"
+      ],
+      "section_topics": [
+        "automations",
+        "pricing",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "paymo_pm_10",
+      "statement_count": 2,
+      "required_topics": [
+        "integrations",
+        "automations"
+      ],
+      "line_topics": [
+        "automations",
+        "integrations"
+      ],
+      "section_topics": [
+        "automations",
+        "integrations"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "goodday_01",
+      "statement_count": 3,
+      "required_topics": [
+        "ui",
+        "features",
+        "integrations"
+      ],
+      "line_topics": [
+        "features",
+        "integrations",
+        "ui"
+      ],
+      "section_topics": [
+        "features",
+        "integrations",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "goodday_02",
+      "statement_count": 2,
+      "required_topics": [
+        "ui",
+        "reporting"
+      ],
+      "line_topics": [
+        "reporting",
+        "ui"
+      ],
+      "section_topics": [
+        "reporting",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "goodday_03",
+      "statement_count": 3,
+      "required_topics": [
+        "automations",
+        "integrations"
+      ],
+      "line_topics": [
+        "automations",
+        "integrations"
+      ],
+      "section_topics": [
+        "automations",
+        "integrations"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "goodday_04",
+      "statement_count": 2,
+      "required_topics": [
+        "pricing"
+      ],
+      "line_topics": [
+        "pricing"
+      ],
+      "section_topics": [
+        "pricing"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "goodday_05",
+      "statement_count": 3,
+      "required_topics": [
+        "performance"
+      ],
+      "line_topics": [
+        "features",
+        "performance"
+      ],
+      "section_topics": [
+        "features",
+        "performance"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "goodday_06",
+      "statement_count": 2,
+      "required_topics": [
+        "fit"
+      ],
+      "line_topics": [
+        "fit"
+      ],
+      "section_topics": [
+        "fit"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "goodday_07",
+      "statement_count": 2,
+      "required_topics": [
+        "features"
+      ],
+      "line_topics": [
+        "features"
+      ],
+      "section_topics": [
+        "features"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "goodday_08",
+      "statement_count": 3,
+      "required_topics": [
+        "ui",
+        "integrations",
+        "reporting"
+      ],
+      "line_topics": [
+        "features",
+        "reporting",
+        "ui"
+      ],
+      "section_topics": [
+        "features",
+        "reporting",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": false,
+      "section_topic_pass": false,
+      "overall_pass": false
+    },
+    {
+      "id": "goodday_09",
+      "statement_count": 3,
+      "required_topics": [
+        "pricing",
+        "ui",
+        "automations"
+      ],
+      "line_topics": [
+        "automations",
+        "pricing",
+        "ui"
+      ],
+      "section_topics": [
+        "automations",
+        "pricing",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "goodday_10",
+      "statement_count": 2,
+      "required_topics": [
+        "integrations",
+        "automations"
+      ],
+      "line_topics": [
+        "automations",
+        "integrations"
+      ],
+      "section_topics": [
+        "automations",
+        "integrations"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "clickup_01",
+      "statement_count": 3,
+      "required_topics": [
+        "ui",
+        "features",
+        "integrations"
+      ],
+      "line_topics": [
+        "features",
+        "integrations",
+        "ui"
+      ],
+      "section_topics": [
+        "features",
+        "integrations",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "clickup_02",
+      "statement_count": 2,
+      "required_topics": [
+        "ui",
+        "reporting"
+      ],
+      "line_topics": [
+        "reporting",
+        "ui"
+      ],
+      "section_topics": [
+        "reporting",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "clickup_03",
+      "statement_count": 3,
+      "required_topics": [
+        "automations",
+        "integrations"
+      ],
+      "line_topics": [
+        "automations",
+        "integrations"
+      ],
+      "section_topics": [
+        "automations",
+        "integrations"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "clickup_04",
+      "statement_count": 2,
+      "required_topics": [
+        "pricing"
+      ],
+      "line_topics": [
+        "pricing"
+      ],
+      "section_topics": [
+        "pricing"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "clickup_05",
+      "statement_count": 3,
+      "required_topics": [
+        "performance"
+      ],
+      "line_topics": [
+        "features",
+        "performance"
+      ],
+      "section_topics": [
+        "features",
+        "performance"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "clickup_06",
+      "statement_count": 2,
+      "required_topics": [
+        "fit"
+      ],
+      "line_topics": [
+        "fit"
+      ],
+      "section_topics": [
+        "fit"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "clickup_07",
+      "statement_count": 2,
+      "required_topics": [
+        "features"
+      ],
+      "line_topics": [
+        "features"
+      ],
+      "section_topics": [
+        "features"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "clickup_08",
+      "statement_count": 3,
+      "required_topics": [
+        "ui",
+        "integrations",
+        "reporting"
+      ],
+      "line_topics": [
+        "features",
+        "reporting",
+        "ui"
+      ],
+      "section_topics": [
+        "features",
+        "reporting",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": false,
+      "section_topic_pass": false,
+      "overall_pass": false
+    },
+    {
+      "id": "clickup_09",
+      "statement_count": 3,
+      "required_topics": [
+        "pricing",
+        "ui",
+        "automations"
+      ],
+      "line_topics": [
+        "automations",
+        "pricing",
+        "ui"
+      ],
+      "section_topics": [
+        "automations",
+        "pricing",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "clickup_10",
+      "statement_count": 2,
+      "required_topics": [
+        "integrations",
+        "automations"
+      ],
+      "line_topics": [
+        "automations",
+        "integrations"
+      ],
+      "section_topics": [
+        "automations",
+        "integrations"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "asana_01",
+      "statement_count": 3,
+      "required_topics": [
+        "ui",
+        "features",
+        "integrations"
+      ],
+      "line_topics": [
+        "features",
+        "integrations",
+        "ui"
+      ],
+      "section_topics": [
+        "features",
+        "integrations",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "asana_02",
+      "statement_count": 2,
+      "required_topics": [
+        "ui",
+        "reporting"
+      ],
+      "line_topics": [
+        "reporting",
+        "ui"
+      ],
+      "section_topics": [
+        "reporting",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "asana_03",
+      "statement_count": 3,
+      "required_topics": [
+        "automations",
+        "integrations"
+      ],
+      "line_topics": [
+        "automations",
+        "integrations"
+      ],
+      "section_topics": [
+        "automations",
+        "integrations"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "asana_04",
+      "statement_count": 2,
+      "required_topics": [
+        "pricing"
+      ],
+      "line_topics": [
+        "pricing"
+      ],
+      "section_topics": [
+        "pricing"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "asana_05",
+      "statement_count": 3,
+      "required_topics": [
+        "performance"
+      ],
+      "line_topics": [
+        "features",
+        "performance"
+      ],
+      "section_topics": [
+        "features",
+        "performance"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "asana_06",
+      "statement_count": 2,
+      "required_topics": [
+        "fit"
+      ],
+      "line_topics": [
+        "fit"
+      ],
+      "section_topics": [
+        "fit"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "asana_07",
+      "statement_count": 2,
+      "required_topics": [
+        "features"
+      ],
+      "line_topics": [
+        "features"
+      ],
+      "section_topics": [
+        "features"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "asana_08",
+      "statement_count": 3,
+      "required_topics": [
+        "ui",
+        "integrations",
+        "reporting"
+      ],
+      "line_topics": [
+        "features",
+        "reporting",
+        "ui"
+      ],
+      "section_topics": [
+        "features",
+        "reporting",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": false,
+      "section_topic_pass": false,
+      "overall_pass": false
+    },
+    {
+      "id": "asana_09",
+      "statement_count": 3,
+      "required_topics": [
+        "pricing",
+        "ui",
+        "automations"
+      ],
+      "line_topics": [
+        "automations",
+        "pricing",
+        "ui"
+      ],
+      "section_topics": [
+        "automations",
+        "pricing",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "asana_10",
+      "statement_count": 2,
+      "required_topics": [
+        "integrations",
+        "automations"
+      ],
+      "line_topics": [
+        "automations",
+        "integrations"
+      ],
+      "section_topics": [
+        "automations",
+        "integrations"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "monday_01",
+      "statement_count": 3,
+      "required_topics": [
+        "ui",
+        "features",
+        "integrations"
+      ],
+      "line_topics": [
+        "features",
+        "integrations",
+        "ui"
+      ],
+      "section_topics": [
+        "features",
+        "integrations",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "monday_02",
+      "statement_count": 2,
+      "required_topics": [
+        "ui",
+        "reporting"
+      ],
+      "line_topics": [
+        "reporting",
+        "ui"
+      ],
+      "section_topics": [
+        "reporting",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "monday_03",
+      "statement_count": 3,
+      "required_topics": [
+        "automations",
+        "integrations"
+      ],
+      "line_topics": [
+        "automations",
+        "integrations"
+      ],
+      "section_topics": [
+        "automations",
+        "integrations"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "monday_04",
+      "statement_count": 2,
+      "required_topics": [
+        "pricing"
+      ],
+      "line_topics": [
+        "pricing"
+      ],
+      "section_topics": [
+        "pricing"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "monday_05",
+      "statement_count": 3,
+      "required_topics": [
+        "performance"
+      ],
+      "line_topics": [
+        "features",
+        "performance"
+      ],
+      "section_topics": [
+        "features",
+        "performance"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "monday_06",
+      "statement_count": 2,
+      "required_topics": [
+        "fit"
+      ],
+      "line_topics": [
+        "fit"
+      ],
+      "section_topics": [
+        "fit"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "monday_07",
+      "statement_count": 2,
+      "required_topics": [
+        "features"
+      ],
+      "line_topics": [
+        "features"
+      ],
+      "section_topics": [
+        "features"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "monday_08",
+      "statement_count": 3,
+      "required_topics": [
+        "ui",
+        "integrations",
+        "reporting"
+      ],
+      "line_topics": [
+        "features",
+        "reporting",
+        "ui"
+      ],
+      "section_topics": [
+        "features",
+        "reporting",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": false,
+      "section_topic_pass": false,
+      "overall_pass": false
+    },
+    {
+      "id": "monday_09",
+      "statement_count": 3,
+      "required_topics": [
+        "pricing",
+        "ui",
+        "automations"
+      ],
+      "line_topics": [
+        "automations",
+        "pricing",
+        "ui"
+      ],
+      "section_topics": [
+        "automations",
+        "pricing",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "monday_10",
+      "statement_count": 2,
+      "required_topics": [
+        "integrations",
+        "automations"
+      ],
+      "line_topics": [
+        "automations",
+        "integrations"
+      ],
+      "section_topics": [
+        "automations",
+        "integrations"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "notion_01",
+      "statement_count": 3,
+      "required_topics": [
+        "ui",
+        "features",
+        "integrations"
+      ],
+      "line_topics": [
+        "features",
+        "integrations",
+        "ui"
+      ],
+      "section_topics": [
+        "features",
+        "integrations",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "notion_02",
+      "statement_count": 2,
+      "required_topics": [
+        "ui",
+        "reporting"
+      ],
+      "line_topics": [
+        "reporting",
+        "ui"
+      ],
+      "section_topics": [
+        "reporting",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "notion_03",
+      "statement_count": 3,
+      "required_topics": [
+        "automations",
+        "integrations"
+      ],
+      "line_topics": [
+        "automations",
+        "integrations"
+      ],
+      "section_topics": [
+        "automations",
+        "integrations"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "notion_04",
+      "statement_count": 2,
+      "required_topics": [
+        "pricing"
+      ],
+      "line_topics": [
+        "pricing"
+      ],
+      "section_topics": [
+        "pricing"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "notion_05",
+      "statement_count": 3,
+      "required_topics": [
+        "performance"
+      ],
+      "line_topics": [
+        "features",
+        "performance"
+      ],
+      "section_topics": [
+        "features",
+        "performance"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "notion_06",
+      "statement_count": 2,
+      "required_topics": [
+        "fit"
+      ],
+      "line_topics": [
+        "fit"
+      ],
+      "section_topics": [
+        "fit"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "notion_07",
+      "statement_count": 2,
+      "required_topics": [
+        "features"
+      ],
+      "line_topics": [
+        "features"
+      ],
+      "section_topics": [
+        "features"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "notion_08",
+      "statement_count": 3,
+      "required_topics": [
+        "ui",
+        "integrations",
+        "reporting"
+      ],
+      "line_topics": [
+        "features",
+        "reporting",
+        "ui"
+      ],
+      "section_topics": [
+        "features",
+        "reporting",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": false,
+      "section_topic_pass": false,
+      "overall_pass": false
+    },
+    {
+      "id": "notion_09",
+      "statement_count": 3,
+      "required_topics": [
+        "pricing",
+        "ui",
+        "automations"
+      ],
+      "line_topics": [
+        "automations",
+        "pricing",
+        "ui"
+      ],
+      "section_topics": [
+        "automations",
+        "pricing",
+        "ui"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    },
+    {
+      "id": "notion_10",
+      "statement_count": 2,
+      "required_topics": [
+        "integrations",
+        "automations"
+      ],
+      "line_topics": [
+        "automations",
+        "integrations"
+      ],
+      "section_topics": [
+        "automations",
+        "integrations"
+      ],
+      "statement_pass": true,
+      "line_topic_pass": true,
+      "section_topic_pass": true,
+      "overall_pass": true
+    }
+  ]
+}

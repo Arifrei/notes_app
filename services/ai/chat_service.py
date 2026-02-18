@@ -96,6 +96,13 @@ class ChatService:
                 intent_data["update_instruction"] = message.strip()
 
         if intent == "create_note":
+            clarification = ChatService._maybe_request_create_type_clarification(intent_data)
+            if clarification:
+                return ChatService._finalize_response(
+                    session_id, message, clarification, merged_context, memory_state, "clarify_create_type"
+                )
+
+        if intent == "create_note":
             result = ChatService._handle_create(message, intent_data)
         elif intent == "search":
             result = ChatService._handle_search(message, intent_data)
@@ -198,6 +205,14 @@ class ChatService:
             state["awaiting"] = {"type": "create_content", "note_type": note_type}
         elif action == "await_query":
             state["awaiting"] = {"type": "search_query"}
+        elif action == "await_type_confirmation":
+            pending_content = (data.get("pending_content") or "").strip()
+            if pending_content:
+                state["awaiting"] = {
+                    "type": "confirm_create_type",
+                    "pending_content": pending_content,
+                    "suggested_type": data.get("suggested_type") or "general",
+                }
         elif action in {"note_created", "note_updated", "search_results", "cancelled", "need_context"}:
             state["awaiting"] = None
         elif merged_context.get("awaiting"):
@@ -365,6 +380,38 @@ class ChatService:
                 },
             )
 
+        if await_type == "confirm_create_type":
+            pending_content = (awaiting.get("pending_content") or "").strip()
+            if not pending_content:
+                return {
+                    "response": "I lost the pending note text. Please paste it again.",
+                    "action": "await_content",
+                    "data": {"note_type": "general"},
+                }
+
+            chosen_type = ChatService._parse_note_type_reply(message)
+            if not chosen_type:
+                suggested = awaiting.get("suggested_type") or "general"
+                return {
+                    "response": (
+                        "Please choose one: software evaluation, meeting, or general. "
+                        f"(Current guess: {suggested.replace('_', ' ')})"
+                    ),
+                    "action": "await_type_confirmation",
+                    "data": {
+                        "pending_content": pending_content,
+                        "suggested_type": suggested,
+                    },
+                }
+
+            return ChatService._handle_create(
+                pending_content,
+                {
+                    "content": pending_content,
+                    "note_type": chosen_type,
+                },
+            )
+
         return None
 
     @staticmethod
@@ -437,6 +484,52 @@ class ChatService:
             flags=re.IGNORECASE,
         )
         return cleaned.strip()
+
+    @staticmethod
+    def _maybe_request_create_type_clarification(intent_data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        content = ChatService._normalize_create_content((intent_data.get("content") or "").strip())
+        if not content:
+            return None
+
+        try:
+            confidence = float(intent_data.get("confidence", 1.0))
+        except (TypeError, ValueError):
+            confidence = 1.0
+
+        threshold = float(current_app.config.get("CHAT_CREATE_CLARIFY_THRESHOLD", 0.85))
+        if confidence >= threshold:
+            return None
+
+        suggested_type = intent_data.get("note_type") or "general"
+        if suggested_type not in {"software_eval", "meeting", "general"}:
+            suggested_type = "general"
+
+        suggested_label = "software evaluation" if suggested_type == "software_eval" else suggested_type
+        return {
+            "response": (
+                "Quick check before I save this: should this be a software evaluation, "
+                f"a meeting note, or a general note? (Current guess: {suggested_label})"
+            ),
+            "action": "await_type_confirmation",
+            "data": {
+                "pending_content": content,
+                "suggested_type": suggested_type,
+                "confidence": confidence,
+            },
+        }
+
+    @staticmethod
+    def _parse_note_type_reply(message: str) -> Optional[str]:
+        lower = (message or "").strip().lower()
+        if not lower:
+            return None
+        if "software" in lower or "app eval" in lower or "tool eval" in lower:
+            return "software_eval"
+        if "meeting" in lower or "call" in lower or "discussion" in lower:
+            return "meeting"
+        if "general" in lower or "regular" in lower or "misc" in lower:
+            return "general"
+        return None
 
     @staticmethod
     def _handle_pending_duplicate_resolution(message: str, pending: Dict[str, Any]) -> Optional[Dict[str, Any]]:

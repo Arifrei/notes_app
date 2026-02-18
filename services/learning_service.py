@@ -3,6 +3,7 @@ Learning Service
 Logs corrections and extracts user preferences.
 """
 import json
+import re
 from typing import Dict, Any, List, Optional
 from models.database import get_db
 from flask import current_app
@@ -36,6 +37,21 @@ class LearningService:
             VALUES (?, ?, ?, ?, ?)
         ''', (note_id, correction_type, ai_suggestion, user_correction, context))
         db.commit()
+
+    @staticmethod
+    def has_logged_correction(note_id: int, correction_type: str) -> bool:
+        """Check whether a correction type has already been logged for a note."""
+        db = get_db()
+        row = db.execute(
+            '''
+            SELECT 1
+            FROM correction_logs
+            WHERE note_id = ? AND correction_type = ?
+            LIMIT 1
+            ''',
+            (note_id, correction_type)
+        ).fetchone()
+        return row is not None
 
     @staticmethod
     def get_corrections(
@@ -101,6 +117,15 @@ class LearningService:
                 (preference_type, rule, examples, confidence)
                 VALUES (?, ?, ?, ?)
             ''', ('type_bias', pref['rule'], json.dumps(pref['examples']), pref['confidence']))
+
+        # Analyze structure corrections
+        structure_prefs = LearningService._analyze_section_corrections()
+        for pref in structure_prefs:
+            db.execute('''
+                INSERT INTO user_preferences
+                (preference_type, rule, examples, confidence)
+                VALUES (?, ?, ?, ?)
+            ''', ('structure_style', pref['rule'], json.dumps(pref['examples']), pref['confidence']))
 
         db.commit()
 
@@ -205,6 +230,75 @@ class LearningService:
                     'examples': [],
                     'confidence': min(count / 10, 1.0)  # Cap at 1.0
                 })
+
+        return preferences
+
+    @staticmethod
+    def _analyze_section_corrections() -> List[Dict]:
+        """Analyze section/content structure corrections."""
+        corrections = LearningService.get_corrections('section', limit=300)
+        if not corrections:
+            return []
+
+        preferences = []
+        total = len(corrections)
+        if total == 0:
+            return preferences
+
+        def _markers(text: str) -> Dict[str, bool]:
+            value = (text or '')
+            return {
+                'has_h2': '## ' in value,
+                'has_h3': '### ' in value,
+                'has_bullets': bool(re.search(r'^\s*[-*]\s+', value, flags=re.MULTILINE)),
+            }
+
+        heading_keep = 0
+        bullet_keep = 0
+        heading_remove = 0
+        bullet_add = 0
+        examples_heading = []
+        examples_bullets = []
+
+        for correction in corrections:
+            ai_text = correction.get('ai_suggestion') or ''
+            user_text = correction.get('user_correction') or ''
+            ai = _markers(ai_text)
+            user = _markers(user_text)
+
+            if ai['has_h2'] and user['has_h2']:
+                heading_keep += 1
+                if len(examples_heading) < 3:
+                    examples_heading.append((ai_text[:120], user_text[:120]))
+            if ai['has_h2'] and not user['has_h2']:
+                heading_remove += 1
+            if user['has_bullets'] and ai['has_bullets']:
+                bullet_keep += 1
+                if len(examples_bullets) < 3:
+                    examples_bullets.append((ai_text[:120], user_text[:120]))
+            if user['has_bullets'] and not ai['has_bullets']:
+                bullet_add += 1
+
+        if heading_keep / total >= 0.5:
+            preferences.append({
+                'rule': 'Prefer preserving section headers when organizing notes',
+                'examples': examples_heading,
+                'confidence': heading_keep / total
+            })
+        elif heading_remove / total >= 0.5:
+            preferences.append({
+                'rule': 'Prefer flatter note formatting with fewer section headers',
+                'examples': examples_heading,
+                'confidence': heading_remove / total
+            })
+
+        bullet_signal = max(bullet_keep, bullet_add)
+        if bullet_signal / total >= 0.5:
+            preferences.append({
+                'rule': 'Prefer bullet points for concise itemized notes',
+                'examples': examples_bullets,
+                'confidence': bullet_signal / total
+            })
 
         return preferences
 

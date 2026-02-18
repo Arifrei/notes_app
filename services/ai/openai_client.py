@@ -46,7 +46,7 @@ class OpenAIClient:
             The assistant's response text
         """
         client = cls.get_client()
-        model = model or current_app.config.get('CHAT_MODEL', 'gpt-4o-mini')
+        model = model or current_app.config.get('CHAT_MODEL', 'gpt-4.1')
 
         kwargs = {
             'model': model,

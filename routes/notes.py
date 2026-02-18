@@ -9,6 +9,23 @@ from services.learning_service import LearningService
 notes_bp = Blueprint('notes', __name__)
 
 
+def _serialize_sections_for_learning(sections):
+    """Convert section rows to a compact markdown snapshot for preference learning."""
+    blocks = []
+    for section in sections or []:
+        title = (
+            section.get('section_title')
+            or section.get('title')
+            or section.get('section_type')
+            or section.get('type')
+            or 'Section'
+        )
+        content = (section.get('content') or '').strip()
+        if content:
+            blocks.append(f"## {title}\n{content}")
+    return '\n\n'.join(blocks)
+
+
 @notes_bp.route('', methods=['GET'])
 def get_notes():
     """Get all notes with optional filtering."""
@@ -129,6 +146,24 @@ def update_note(note_id):
                 note.get('raw_text', '')[:500]
             )
 
+        new_content = data.get('content')
+        if (
+            isinstance(new_content, str)
+            and note.get('type') == 'software_eval'
+            and note.get('sections')
+            and new_content.strip()
+            and not LearningService.has_logged_correction(note_id, 'section')
+        ):
+            ai_snapshot = _serialize_sections_for_learning(note.get('sections'))
+            if ai_snapshot and ai_snapshot.strip() != new_content.strip():
+                LearningService.log_correction(
+                    note_id,
+                    'section',
+                    ai_snapshot[:4000],
+                    new_content[:4000],
+                    note.get('raw_text', '')[:500]
+                )
+
         # Check if we should auto-rebuild preferences
         if LearningService.should_auto_rebuild():
             LearningService.rebuild_preferences()
@@ -222,7 +257,24 @@ def update_section(note_id, section_type):
     # Save version before section update
     VersionService.save_version(note_id, 'user_edit', f'Section {section_type} updated')
 
+    before = next((s for s in Note.get_sections(note_id) if s.get('section_type') == section_type), None)
+    before_content = (before or {}).get('content', '')
+
     Note.update_section(note_id, section_type, data['content'])
+
+    after_content = (data.get('content') or '').strip()
+    if after_content and before_content.strip() != after_content:
+        LearningService.log_correction(
+            note_id,
+            'section',
+            before_content[:4000],
+            after_content[:4000],
+            f'section:{section_type}'
+        )
+
+    if LearningService.should_auto_rebuild():
+        LearningService.rebuild_preferences()
+
     return jsonify({'success': True})
 
 

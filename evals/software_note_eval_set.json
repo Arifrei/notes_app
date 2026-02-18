@@ -1,0 +1,536 @@
+[
+  {
+    "id": "paymo_pm_01",
+    "text": "Paymo PM: clean ui, fast task creation, no api yet",
+    "required_topics": [
+      "ui",
+      "features",
+      "integrations"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "paymo_pm_02",
+    "text": "Paymo PM ui is confusing and busy sidebar, reporting dashboard is solid",
+    "required_topics": [
+      "ui",
+      "reporting"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "paymo_pm_03",
+    "text": "Paymo PM, automation rules are useful, but integrations are limited",
+    "required_topics": [
+      "automations",
+      "integrations"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "paymo_pm_04",
+    "text": "Paymo PM: monthly price is high, only 5 users on base plan",
+    "required_topics": [
+      "pricing"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "paymo_pm_05",
+    "text": "Paymo PM performance is fast, no crashes so far, reliability seems good",
+    "required_topics": [
+      "performance"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "paymo_pm_06",
+    "text": "Paymo PM geared for agencies, weak fit for retail shops",
+    "required_topics": [
+      "fit"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "paymo_pm_07",
+    "text": "Paymo PM: forms can only create tasks, not projects",
+    "required_topics": [
+      "features"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "paymo_pm_08",
+    "text": "Paymo PM has clean ux, supports webhooks, export reports are basic",
+    "required_topics": [
+      "ui",
+      "integrations",
+      "reporting"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "paymo_pm_09",
+    "text": "Paymo PM pricing tiers are clear, onboarding is easy, automation setup is clunky",
+    "required_topics": [
+      "pricing",
+      "ui",
+      "automations"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "paymo_pm_10",
+    "text": "Paymo PM: api docs are hard to find, workflow templates are helpful",
+    "required_topics": [
+      "integrations",
+      "automations"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "goodday_01",
+    "text": "GoodDay: clean ui, fast task creation, no api yet",
+    "required_topics": [
+      "ui",
+      "features",
+      "integrations"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "goodday_02",
+    "text": "GoodDay ui is confusing and busy sidebar, reporting dashboard is solid",
+    "required_topics": [
+      "ui",
+      "reporting"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "goodday_03",
+    "text": "GoodDay, automation rules are useful, but integrations are limited",
+    "required_topics": [
+      "automations",
+      "integrations"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "goodday_04",
+    "text": "GoodDay: monthly price is high, only 5 users on base plan",
+    "required_topics": [
+      "pricing"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "goodday_05",
+    "text": "GoodDay performance is fast, no crashes so far, reliability seems good",
+    "required_topics": [
+      "performance"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "goodday_06",
+    "text": "GoodDay geared for agencies, weak fit for retail shops",
+    "required_topics": [
+      "fit"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "goodday_07",
+    "text": "GoodDay: forms can only create tasks, not projects",
+    "required_topics": [
+      "features"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "goodday_08",
+    "text": "GoodDay has clean ux, supports webhooks, export reports are basic",
+    "required_topics": [
+      "ui",
+      "integrations",
+      "reporting"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "goodday_09",
+    "text": "GoodDay pricing tiers are clear, onboarding is easy, automation setup is clunky",
+    "required_topics": [
+      "pricing",
+      "ui",
+      "automations"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "goodday_10",
+    "text": "GoodDay: api docs are hard to find, workflow templates are helpful",
+    "required_topics": [
+      "integrations",
+      "automations"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "clickup_01",
+    "text": "ClickUp: clean ui, fast task creation, no api yet",
+    "required_topics": [
+      "ui",
+      "features",
+      "integrations"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "clickup_02",
+    "text": "ClickUp ui is confusing and busy sidebar, reporting dashboard is solid",
+    "required_topics": [
+      "ui",
+      "reporting"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "clickup_03",
+    "text": "ClickUp, automation rules are useful, but integrations are limited",
+    "required_topics": [
+      "automations",
+      "integrations"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "clickup_04",
+    "text": "ClickUp: monthly price is high, only 5 users on base plan",
+    "required_topics": [
+      "pricing"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "clickup_05",
+    "text": "ClickUp performance is fast, no crashes so far, reliability seems good",
+    "required_topics": [
+      "performance"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "clickup_06",
+    "text": "ClickUp geared for agencies, weak fit for retail shops",
+    "required_topics": [
+      "fit"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "clickup_07",
+    "text": "ClickUp: forms can only create tasks, not projects",
+    "required_topics": [
+      "features"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "clickup_08",
+    "text": "ClickUp has clean ux, supports webhooks, export reports are basic",
+    "required_topics": [
+      "ui",
+      "integrations",
+      "reporting"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "clickup_09",
+    "text": "ClickUp pricing tiers are clear, onboarding is easy, automation setup is clunky",
+    "required_topics": [
+      "pricing",
+      "ui",
+      "automations"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "clickup_10",
+    "text": "ClickUp: api docs are hard to find, workflow templates are helpful",
+    "required_topics": [
+      "integrations",
+      "automations"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "asana_01",
+    "text": "Asana: clean ui, fast task creation, no api yet",
+    "required_topics": [
+      "ui",
+      "features",
+      "integrations"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "asana_02",
+    "text": "Asana ui is confusing and busy sidebar, reporting dashboard is solid",
+    "required_topics": [
+      "ui",
+      "reporting"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "asana_03",
+    "text": "Asana, automation rules are useful, but integrations are limited",
+    "required_topics": [
+      "automations",
+      "integrations"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "asana_04",
+    "text": "Asana: monthly price is high, only 5 users on base plan",
+    "required_topics": [
+      "pricing"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "asana_05",
+    "text": "Asana performance is fast, no crashes so far, reliability seems good",
+    "required_topics": [
+      "performance"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "asana_06",
+    "text": "Asana geared for agencies, weak fit for retail shops",
+    "required_topics": [
+      "fit"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "asana_07",
+    "text": "Asana: forms can only create tasks, not projects",
+    "required_topics": [
+      "features"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "asana_08",
+    "text": "Asana has clean ux, supports webhooks, export reports are basic",
+    "required_topics": [
+      "ui",
+      "integrations",
+      "reporting"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "asana_09",
+    "text": "Asana pricing tiers are clear, onboarding is easy, automation setup is clunky",
+    "required_topics": [
+      "pricing",
+      "ui",
+      "automations"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "asana_10",
+    "text": "Asana: api docs are hard to find, workflow templates are helpful",
+    "required_topics": [
+      "integrations",
+      "automations"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "monday_01",
+    "text": "Monday: clean ui, fast task creation, no api yet",
+    "required_topics": [
+      "ui",
+      "features",
+      "integrations"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "monday_02",
+    "text": "Monday ui is confusing and busy sidebar, reporting dashboard is solid",
+    "required_topics": [
+      "ui",
+      "reporting"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "monday_03",
+    "text": "Monday, automation rules are useful, but integrations are limited",
+    "required_topics": [
+      "automations",
+      "integrations"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "monday_04",
+    "text": "Monday: monthly price is high, only 5 users on base plan",
+    "required_topics": [
+      "pricing"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "monday_05",
+    "text": "Monday performance is fast, no crashes so far, reliability seems good",
+    "required_topics": [
+      "performance"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "monday_06",
+    "text": "Monday geared for agencies, weak fit for retail shops",
+    "required_topics": [
+      "fit"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "monday_07",
+    "text": "Monday: forms can only create tasks, not projects",
+    "required_topics": [
+      "features"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "monday_08",
+    "text": "Monday has clean ux, supports webhooks, export reports are basic",
+    "required_topics": [
+      "ui",
+      "integrations",
+      "reporting"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "monday_09",
+    "text": "Monday pricing tiers are clear, onboarding is easy, automation setup is clunky",
+    "required_topics": [
+      "pricing",
+      "ui",
+      "automations"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "monday_10",
+    "text": "Monday: api docs are hard to find, workflow templates are helpful",
+    "required_topics": [
+      "integrations",
+      "automations"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "notion_01",
+    "text": "Notion: clean ui, fast task creation, no api yet",
+    "required_topics": [
+      "ui",
+      "features",
+      "integrations"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "notion_02",
+    "text": "Notion ui is confusing and busy sidebar, reporting dashboard is solid",
+    "required_topics": [
+      "ui",
+      "reporting"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "notion_03",
+    "text": "Notion, automation rules are useful, but integrations are limited",
+    "required_topics": [
+      "automations",
+      "integrations"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "notion_04",
+    "text": "Notion: monthly price is high, only 5 users on base plan",
+    "required_topics": [
+      "pricing"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "notion_05",
+    "text": "Notion performance is fast, no crashes so far, reliability seems good",
+    "required_topics": [
+      "performance"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "notion_06",
+    "text": "Notion geared for agencies, weak fit for retail shops",
+    "required_topics": [
+      "fit"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "notion_07",
+    "text": "Notion: forms can only create tasks, not projects",
+    "required_topics": [
+      "features"
+    ],
+    "min_statements": 2
+  },
+  {
+    "id": "notion_08",
+    "text": "Notion has clean ux, supports webhooks, export reports are basic",
+    "required_topics": [
+      "ui",
+      "integrations",
+      "reporting"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "notion_09",
+    "text": "Notion pricing tiers are clear, onboarding is easy, automation setup is clunky",
+    "required_topics": [
+      "pricing",
+      "ui",
+      "automations"
+    ],
+    "min_statements": 3
+  },
+  {
+    "id": "notion_10",
+    "text": "Notion: api docs are hard to find, workflow templates are helpful",
+    "required_topics": [
+      "integrations",
+      "automations"
+    ],
+    "min_statements": 2
+  }
+]
