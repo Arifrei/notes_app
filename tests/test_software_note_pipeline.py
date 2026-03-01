@@ -112,6 +112,64 @@ class SoftwareParserRegressionTests(BaseAppTestCase):
 
 
 class SoftwareEditRoundTripTests(BaseAppTestCase):
+    def test_first_meaningful_save_of_new_note_triggers_classification_and_processing(self):
+        self.app.config["OPENAI_API_KEY"] = "test-key"
+        note_id = Note.create(
+            raw_text="# New Note\n\n",
+            note_type="general",
+            display_text="# New Note\n\n",
+        )
+
+        with patch("services.note_service.classify_note") as classify_mock, patch.object(NoteService, "_process_by_type") as process_mock, patch.object(NoteService, "_generate_embeddings"):
+            classify_mock.return_value = {
+                "type": "software_eval",
+                "confidence": 0.94,
+                "reasoning": "Looks like software evaluation",
+            }
+            process_mock.return_value = {}
+            NoteService.update_note(
+                note_id,
+                content="Paymo has a clean UI but missing sub-subtasks",
+                regenerate_embeddings=False,
+            )
+
+        updated = Note.get_by_id(note_id)
+        self.assertEqual(updated["raw_text"], "Paymo has a clean UI but missing sub-subtasks")
+        self.assertEqual(updated["type"], "software_eval")
+        self.assertEqual(updated["suggested_type"], "software_eval")
+        classify_mock.assert_called_once()
+        process_mock.assert_called_once()
+        called_args = process_mock.call_args[0]
+        self.assertEqual(called_args[0], note_id)
+        self.assertEqual(called_args[1], "Paymo has a clean UI but missing sub-subtasks")
+        self.assertEqual(called_args[2], "software_eval")
+
+    def test_first_meaningful_save_respects_explicit_type_without_classification(self):
+        self.app.config["OPENAI_API_KEY"] = "test-key"
+        note_id = Note.create(
+            raw_text="# New Note\n\n",
+            note_type="software_eval",
+            display_text="# New Note\n\n",
+        )
+
+        with patch("services.note_service.classify_note") as classify_mock, patch.object(NoteService, "_process_by_type") as process_mock, patch.object(NoteService, "_generate_embeddings"):
+            process_mock.return_value = {}
+            NoteService.update_note(
+                note_id,
+                content="Teamwork has strong reporting but no API access",
+                regenerate_embeddings=False,
+            )
+
+        updated = Note.get_by_id(note_id)
+        self.assertEqual(updated["raw_text"], "Teamwork has strong reporting but no API access")
+        self.assertEqual(updated["type"], "software_eval")
+        classify_mock.assert_not_called()
+        process_mock.assert_called_once()
+        called_args = process_mock.call_args[0]
+        self.assertEqual(called_args[0], note_id)
+        self.assertEqual(called_args[1], "Teamwork has strong reporting but no API access")
+        self.assertEqual(called_args[2], "software_eval")
+
     def test_software_edit_clears_stale_sections_and_line_classification(self):
         note_id = Note.create(
             raw_text="Teamwork, forms can only create tasks",

@@ -279,6 +279,14 @@ class NoteService:
             raise ValueError(f"Note {note_id} not found")
 
         updates = {}
+        classification = None
+        resolved_type = note_type if note_type is not None else existing_note.get('type', 'general')
+        raw_text_stripped = (existing_note.get('raw_text') or '').strip()
+        new_content_stripped = (content or '').strip() if content is not None else ''
+        is_placeholder_raw = raw_text_stripped in ('', '# New Note')
+        has_meaningful_content = bool(new_content_stripped and new_content_stripped != '# New Note')
+        is_initial_content_save = content is not None and has_meaningful_content and is_placeholder_raw
+
         if title is not None:
             updates['user_title'] = title
         if content is not None:
@@ -286,17 +294,36 @@ class NoteService:
         if note_type is not None:
             updates['type'] = note_type
 
+        if is_initial_content_save:
+            # For blank starter notes, the first meaningful edit becomes canonical raw_text.
+            updates['raw_text'] = content
+            updates['_user_edit_flag'] = True
+
+            # If user did not pick a type, classify and process from first real content.
+            if note_type is None and resolved_type == 'general' and current_app.config.get('OPENAI_API_KEY'):
+                classification = classify_note(content)
+                resolved_type = classification.get('type', 'general')
+                updates['type'] = resolved_type
+
         if updates:
             Note.update(note_id, **updates)
 
-        final_type = note_type if note_type is not None else existing_note.get('type')
-        if existing_note.get('type') == 'software_eval' and final_type != 'software_eval':
+        if existing_note.get('type') == 'software_eval' and resolved_type != 'software_eval':
             Note.clear_sections(note_id)
             Note.clear_line_classification(note_id)
-        elif final_type == 'software_eval' and content is not None:
+        elif resolved_type == 'software_eval' and content is not None and not is_initial_content_save:
             # User-edited software content becomes canonical until explicit reprocess.
             Note.clear_sections(note_id)
             Note.clear_line_classification(note_id)
+
+        if is_initial_content_save and current_app.config.get('OPENAI_API_KEY'):
+            NoteService._process_by_type(note_id, content, resolved_type)
+            if classification:
+                Note.set_ai_metadata(
+                    note_id,
+                    suggested_type=classification.get('type'),
+                    type_confidence=classification.get('confidence')
+                )
 
         if regenerate_embeddings:
             NoteService._generate_embeddings(note_id)
