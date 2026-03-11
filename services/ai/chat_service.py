@@ -15,34 +15,43 @@ from services.search_service import SearchService
 from .chat_memory_service import ChatMemoryService
 from .openai_client import chat, chat_json
 
-INTENT_CLASSIFICATION_PROMPT = """Classify the user's intent from this message.
+INTENT_CLASSIFICATION_PROMPT = """You are the intent classifier for a software evaluation notes app.
+The user dumps raw impressions and you help organize them into structured notes.
 
-User message: "{message}"
+Recent conversation:
+{history}
 
-Possible intents:
-1. create_note - User wants to create a new note
-2. search - User wants to find/search for notes
-3. update_note - User wants to update an existing note
-4. help - User needs help or guidance
-5. general_chat - General conversation or unclear intent
+Active note context:
+{note_context}
 
-For create_note, also identify:
-- note_type: software_eval, meeting, or general
-- content: The note content to save
+Current message: "{message}"
 
-For search, identify:
-- query: What to search for
+Classify the user's intent into ONE of these categories:
 
-For update_note, identify:
-- update_instruction: What to change in the note
+1. create_note — User provides content that should become a note. This is the DEFAULT for natural input.
+   When someone describes a tool, app, or software experience, this is ALWAYS create_note with type software_eval.
+   Examples: "I tried Notion today, the UI is clean but pricing is wild", "Figma's collaboration features are amazing"
+2. convert_note — User wants to change an existing note's type (e.g. "convert that to a software note", "make this a meeting note")
+3. answer_question — User asks a question about their notes or past evaluations.
+   Examples: "what did I think about Notion's pricing?", "which tools had good APIs?", "how did I rate Figma?"
+4. update_note — User wants to modify the content of the active note.
+   Examples: "also add that the mobile app is slow", "remove the part about pricing", "change the rating to 4/5"
+5. search — User explicitly wants to find/list notes.
+   Examples: "find my notes about Notion", "search for meeting notes", "do I have notes about APIs?"
+6. help — User asks for help using the app.
+7. general_chat — ONLY for greetings, meta-discussion about the app, or truly off-topic chat.
+   Examples: "hello", "thanks", "what is this app?"
+
+IMPORTANT: When in doubt, classify as create_note with note_type software_eval. This app is for software evaluations — natural input about tools/software should become notes, not general chat.
 
 Respond with JSON:
 {{
-    "intent": "create_note|search|update_note|help|general_chat",
+    "intent": "create_note|convert_note|answer_question|update_note|search|help|general_chat",
     "note_type": "software_eval|meeting|general|null",
     "content": "extracted content or null",
     "query": "search query or null",
     "update_instruction": "requested note change or null",
+    "target_type": "software_eval|meeting|general|null",
     "confidence": 0.0-1.0
 }}"""
 
@@ -86,7 +95,7 @@ class ChatService:
                     session_id, message, follow_up, merged_context, memory_state, "awaiting_follow_up"
                 )
 
-        intent_data = ChatService._classify_intent(message)
+        intent_data = ChatService._classify_intent(message, context=merged_context)
         intent = intent_data.get("intent", "general_chat")
 
         # If a note is selected/remembered and user gives short feedback, treat it as note updates.
@@ -104,6 +113,10 @@ class ChatService:
 
         if intent == "create_note":
             result = ChatService._handle_create(message, intent_data)
+        elif intent == "convert_note":
+            result = ChatService._handle_convert(intent_data, merged_context)
+        elif intent == "answer_question":
+            result = ChatService._handle_answer_question(message, intent_data, merged_context)
         elif intent == "search":
             result = ChatService._handle_search(message, intent_data)
         elif intent == "update_note":
@@ -213,7 +226,7 @@ class ChatService:
                     "pending_content": pending_content,
                     "suggested_type": data.get("suggested_type") or "general",
                 }
-        elif action in {"note_created", "note_updated", "search_results", "cancelled", "need_context"}:
+        elif action in {"note_created", "note_updated", "note_converted", "search_results", "answer_result", "cancelled", "need_context"}:
             state["awaiting"] = None
         elif merged_context.get("awaiting"):
             state["awaiting"] = merged_context.get("awaiting")
@@ -221,10 +234,13 @@ class ChatService:
         return state
 
     @staticmethod
-    def _classify_intent(message: str) -> Dict[str, Any]:
+    def _classify_intent(message: str, context: Optional[Dict] = None) -> Dict[str, Any]:
         """Classify user intent using pattern matching with AI fallback."""
         try:
             lower = message.lower().strip()
+            context = context or {}
+
+            # --- Fast-path regex patterns (explicit commands) ---
 
             if any(
                 lower.startswith(p)
@@ -273,6 +289,26 @@ class ChatService:
                     "confidence": 0.98,
                 }
 
+            # --- Conversion pattern matching ---
+            convert_match = re.match(
+                r"^\s*(?:please\s+)?(?:convert|change|switch|make)\s+(?:this|that|it|the note)?\s*(?:to|into)\s+(?:a\s+)?(?:an?\s+)?(software|software eval|software evaluation|meeting|general)\s*(?:note|type)?\s*$",
+                message,
+                flags=re.IGNORECASE,
+            )
+            if convert_match:
+                raw_type = convert_match.group(1).lower()
+                if "software" in raw_type:
+                    target_type = "software_eval"
+                elif "meeting" in raw_type:
+                    target_type = "meeting"
+                else:
+                    target_type = "general"
+                return {
+                    "intent": "convert_note",
+                    "target_type": target_type,
+                    "confidence": 1.0,
+                }
+
             if any(lower.startswith(p) for p in ["do i have", "find", "search", "look for", "any notes about"]):
                 query = lower
                 for prefix in [
@@ -302,10 +338,42 @@ class ChatService:
             if any(lower.startswith(p) for p in ["help", "how do i", "what can you"]):
                 return {"intent": "help", "confidence": 1.0}
 
+            # --- Build context for AI classification ---
+            history_block = "(no prior messages)"
+            history = context.get("history") or []
+            if history:
+                lines = []
+                for item in history[-6:]:
+                    role = item.get("role")
+                    content_text = (item.get("content") or "").strip()
+                    if role in {"user", "assistant"} and content_text:
+                        lines.append(f"{role}: {content_text}")
+                if lines:
+                    history_block = "\n".join(lines)
+
+            note_context = "(no active note)"
+            note_id = context.get("note_id")
+            if note_id:
+                try:
+                    note = Note.get_by_id(note_id)
+                    if note:
+                        title = note.get("user_title") or note.get("suggested_title") or "Untitled"
+                        ntype = note.get("type", "general")
+                        snippet = (note.get("display_text") or note.get("raw_text") or "")[:200]
+                        note_context = f"Title: {title}\nType: {ntype}\nContent preview: {snippet}"
+                except Exception:
+                    pass
+
+            prompt = INTENT_CLASSIFICATION_PROMPT.format(
+                history=history_block,
+                note_context=note_context,
+                message=message,
+            )
+
             result = chat_json(
                 [
-                    {"role": "system", "content": "Classify user intent. Respond only with valid JSON."},
-                    {"role": "user", "content": INTENT_CLASSIFICATION_PROMPT.format(message=message)},
+                    {"role": "system", "content": "Classify user intent for a software evaluation notes app. Respond only with valid JSON."},
+                    {"role": "user", "content": prompt},
                 ]
             )
             return result if isinstance(result, dict) else {"intent": "general_chat", "confidence": 0.5}
@@ -339,6 +407,12 @@ class ChatService:
         if not lower:
             return False
         if lower in {"help", "search", "find", "create", "new note"}:
+            return False
+        # Exclude conversion phrases — these should route to convert_note, not update
+        if re.match(
+            r"^\s*(?:convert|switch|make)\s+(?:this|that|it)?\s*(?:to|into)\s+",
+            lower,
+        ):
             return False
         if lower.startswith(("also ", "add ", "remove ", "change ", "update ", "replace ", "fix ")):
             return True
@@ -722,6 +796,128 @@ class ChatService:
             }
 
     @staticmethod
+    def _handle_convert(intent_data: Dict[str, Any], context: Optional[Dict]) -> Dict[str, Any]:
+        """Handle note type conversion."""
+        context = context or {}
+        note_id = context.get("note_id")
+        if note_id is None:
+            return {
+                "response": "Which note should I convert? Please select a note first.",
+                "action": "need_context",
+                "data": None,
+            }
+
+        note = Note.get_by_id(note_id)
+        if not note:
+            return {
+                "response": "I couldn't find that note. Please pick a note and try again.",
+                "action": "need_context",
+                "data": None,
+            }
+
+        target_type = (intent_data.get("target_type") or "").strip()
+        if target_type not in ("software_eval", "meeting", "general"):
+            return {
+                "response": "What type should I convert it to? Options: software evaluation, meeting, or general.",
+                "action": None,
+                "data": None,
+            }
+
+        current_type = note.get("type", "general")
+        if current_type == target_type:
+            label = "software evaluation" if target_type == "software_eval" else target_type
+            return {
+                "response": f"This note is already a {label} note.",
+                "action": None,
+                "data": None,
+            }
+
+        try:
+            NoteService.update_note(note_id, note_type=target_type)
+            updated = NoteService.reprocess_note(note_id)
+            title = updated.get("user_title") or updated.get("suggested_title") or "Untitled"
+            label = "software evaluation" if target_type == "software_eval" else target_type
+            return {
+                "response": f"Converted **{title}** to a {label} note and reprocessed it.",
+                "action": "note_updated",
+                "data": {"note": updated},
+            }
+        except Exception as e:
+            return {
+                "response": f"Sorry, I couldn't convert the note: {str(e)}",
+                "action": "error",
+                "data": {"error": str(e)},
+            }
+
+    @staticmethod
+    def _handle_answer_question(message: str, intent_data: Dict[str, Any], context: Optional[Dict]) -> Dict[str, Any]:
+        """Handle questions about the user's notes by searching and synthesizing an answer."""
+        query = (intent_data.get("query") or "").strip()
+        if not query:
+            # Extract a search query from the question itself
+            query = re.sub(
+                r"^\s*(?:what|how|which|where|when|did|do|does|can|could|tell me)\s+",
+                "",
+                message.strip(),
+                flags=re.IGNORECASE,
+            ).rstrip("?").strip()
+        if not query:
+            query = message.strip()
+
+        try:
+            results = SearchService.search(query, limit=5)
+
+            if not results:
+                return {
+                    "response": f"I couldn't find any notes related to that. Would you like to search for something else?",
+                    "action": "no_results",
+                    "data": {"query": query},
+                }
+
+            # Build context from search results for the AI
+            note_snippets = []
+            for i, note in enumerate(results[:5], 1):
+                title = note.get("user_title") or note.get("suggested_title") or "Untitled"
+                ntype = note.get("type", "general")
+                content = (note.get("display_text") or note.get("raw_text") or "")[:500]
+                note_snippets.append(f"[Note {i}] \"{title}\" (type: {ntype})\n{content}")
+
+            notes_context = "\n\n".join(note_snippets)
+
+            system_prompt = """You are a knowledge assistant for a software evaluation notes app.
+Answer the user's question using ONLY information from their notes provided below.
+Be specific and cite which notes you're referencing (use the note titles).
+If the notes don't contain enough information to fully answer, say so.
+Keep your answer concise and direct."""
+
+            user_prompt = f"""User's notes:
+{notes_context}
+
+Question: {message}"""
+
+            answer = chat(
+                [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                temperature=0.3,
+                max_tokens=1000,
+            )
+
+            return {
+                "response": answer,
+                "action": "answer_result",
+                "data": {"results": results[:5], "query": query},
+            }
+
+        except Exception as e:
+            return {
+                "response": f"Sorry, I couldn't search your notes: {str(e)}",
+                "action": "error",
+                "data": {"error": str(e)},
+            }
+
+    @staticmethod
     def _extract_update_instruction(message: str) -> str:
         """Extract the requested change text from update-style commands."""
         original = message.strip()
@@ -837,15 +1033,23 @@ Return the full updated note text only."""
     def _handle_general(message: str, context: Optional[Dict], memory_messages: List[Dict[str, str]]) -> Dict[str, Any]:
         """Handle general chat or unclear intent using recent conversation memory."""
         try:
-            system_prompt = """You are a helpful assistant for a personal notes app.
-You help users organize notes about software evaluations, meetings, and general topics.
-Use prior conversation context when it is relevant. Keep responses concise and practical."""
+            system_prompt = """You are the AI assistant for a software evaluation notes app. Your primary purpose is helping users capture, organize, and retrieve notes about software tools they're evaluating.
+
+You can:
+- Create structured notes from raw impressions (software evaluations, meetings, general)
+- Search and answer questions about existing notes
+- Update and convert notes between types
+- Have natural conversations about the user's workflow
+
+Personality: Friendly, concise, and proactive. If the user mentions a tool or software experience in conversation, suggest saving it as a note. If they seem to be looking for something, offer to search their notes.
+
+Keep responses helpful and concise. Use prior conversation context when relevant."""
 
             prompt_messages = [{"role": "system", "content": system_prompt}]
             prompt_messages.extend(ChatService._prepare_general_history(message, context, memory_messages))
             prompt_messages.append({"role": "user", "content": message})
 
-            response = chat(prompt_messages, temperature=0.7, max_tokens=300)
+            response = chat(prompt_messages, temperature=0.7, max_tokens=1000)
             return {"response": response, "action": None, "data": None}
         except Exception:
             return {
